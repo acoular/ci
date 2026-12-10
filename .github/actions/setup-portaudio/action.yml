@@ -10,15 +10,7 @@ runs:
   steps:
     - name: Install portaudio (on Ubuntu)
       if: inputs.os == 'ubuntu-latest'
-      run: |
-        CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
-        if ! apt-cache show libportaudio2 >/dev/null 2>&1; then
-          echo "deb http://ubuntu.com ${CODENAME} main universe" | sudo tee /etc/apt/sources.list.d/ubuntu-temp.list
-          echo "deb http://ubuntu.com ${CODENAME}-updates main universe" | sudo tee -a /etc/apt/sources.list.d/ubuntu-temp.list
-          sudo apt-get update
-        fi
-        sudo apt-get install -y libportaudio2 pulseaudio
-        pulseaudio --start --exit-idle-time=-1
+      run: sudo apt install libportaudio2
       shell: bash
     - name: Install portaudio (on MacOs)
       if: inputs.os == 'macos-latest'

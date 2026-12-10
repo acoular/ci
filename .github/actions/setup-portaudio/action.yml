@@ -11,8 +11,8 @@ runs:
     - name: Install portaudio (on Ubuntu)
       if: inputs.os == 'ubuntu-latest'
       run: |
-        sudo apt-get install -y libportaudio2 pulseaudio
-        pulseaudio --start --exit-idle-time=-1
+        sudo apt-get install -y libportaudio2
+        printf 'pcm.!default {\n  type null\n}\nctl.!default {\n  type null\n}\n' > ~/.asoundrc
       shell: bash
     - name: Install portaudio (on MacOs)
       if: inputs.os == 'macos-latest'

@@ -10,7 +10,9 @@ runs:
   steps:
     - name: Install portaudio (on Ubuntu)
       if: inputs.os == 'ubuntu-latest'
-      run: sudo apt install libportaudio2
+      run: |
+        sudo apt-get install -y libportaudio2 pulseaudio
+        pulseaudio --start --exit-idle-time=-1
       shell: bash
     - name: Install portaudio (on MacOs)
       if: inputs.os == 'macos-latest'

@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Test bump_ci_dependency.py
         run: uv run --no-project --with pytest python -m pytest -v scripts
 
@@ -58,7 +58,7 @@ jobs:
         os: [ubuntu-latest, ubuntu-26.04, ubuntu-24.04, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Set up PortAudio
         uses: ./.github/actions/setup-portaudio

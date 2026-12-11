@@ -28,7 +28,7 @@ runs:
         fetch-depth: 0
         clean: false
     - name: Set up uv
-      uses: astral-sh/setup-uv@v9.0.0
+      uses: astral-sh/setup-uv@v10.4.2
       with:
         python-version: "3.12"
     - name: Generate switcher.json

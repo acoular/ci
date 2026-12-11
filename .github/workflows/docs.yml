@@ -65,7 +65,7 @@ jobs:
       - name: Check out a copy of the repository
         uses: actions/checkout@v7.0.1
       - name: Set up uv
-        uses: astral-sh/setup-uv@v9.0.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ vars.LATEST_PYTHON_VERSION }}
       - name: Set up Pandoc  # for AcouPipe
@@ -85,7 +85,7 @@ jobs:
         run: uv run --frozen --exact --group docs make -C docs html
       - name: Upload artifacts
         if: ${{ runner.os == 'Linux' }}
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ inputs.artifact_name }}
           path: ${{ inputs.artifact_path }}
@@ -120,7 +120,7 @@ jobs:
           min-version: ${{ inputs.min_version }}
           output: "payload/${{ steps.target.outputs.package }}/_static/switcher.json"
       - name: Download build artifact
-        uses: actions/download-artifact@v8.0.1
+        uses: actions/download-artifact@v8.0.2
         with:
           name: ${{ inputs.artifact_name }}
           path: "${{ steps.target.outputs.deploy_path }}"

@@ -35,8 +35,6 @@ jobs:
       - name: Set up PortAudio
         if: ${{ inputs.setup_portaudio }}
         uses: acoular/ci/.github/actions/setup-portaudio@main
-        with:
-          os: ${{ matrix.os }}
       - name: List env
         run: |
           uv sync --frozen && uv pip list
@@ -47,4 +45,6 @@ jobs:
       - name: Run unit tests
         run: uv run --frozen --exact --group tests python -m pytest -v
       - name: Run doctests
-        run: uv run --frozen --exact --group tests python -m pytest -v --doctest-modules ${{ inputs.src_dir }}
+        env:
+          SRC_DIR: ${{ inputs.src_dir }}
+        run: uv run --frozen --exact --group tests python -m pytest -v --doctest-modules "$SRC_DIR"

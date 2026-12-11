@@ -51,7 +51,8 @@ on:
 
 concurrency:
   group: docs-${{ github.workflow }}-${{ inputs.artifact_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # never cancel a running gh-pages deploy, only superseded PR builds
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -69,19 +70,13 @@ jobs:
           python-version: ${{ vars.LATEST_PYTHON_VERSION }}
       - name: Set up Pandoc  # for AcouPipe
         uses: acoular/ci/.github/actions/setup-pandoc@main
-        with:
-          os: ${{ matrix.os }}
       - name: Set up PortAudio
         if: ${{ inputs.setup_portaudio }}
         uses: acoular/ci/.github/actions/setup-portaudio@main
-        with:
-          os: ${{ matrix.os }}
       - name: Set up Graphviz
         uses: acoular/ci/.github/actions/setup-graphviz@main
-        with:
-          os: ${{ matrix.os }}
       - name: Set up LaTeX
-        if: ${{ matrix.os == 'ubuntu-latest' }}
+        if: ${{ runner.os == 'Linux' }}
         run: sudo apt-get update && sudo apt-get install --yes texlive-latex-extra cm-super dvipng
       - name: Run sphinx
         env:
@@ -89,7 +84,7 @@ jobs:
           DOCS_VERSION_MATCH: ${{ inputs.docs_version_match }}
         run: uv run --frozen --exact --group docs make -C docs html
       - name: Upload artifacts
-        if: ${{ matrix.os == 'ubuntu-latest' }}
+        if: ${{ runner.os == 'Linux' }}
         uses: actions/upload-artifact@v7.0.1
         with:
           name: ${{ inputs.artifact_name }}
@@ -114,7 +109,9 @@ jobs:
           echo "package=$PACKAGE" >> "$GITHUB_OUTPUT"
           echo "deploy_path=./payload/$PACKAGE${VERSION:+/$VERSION}" >> "$GITHUB_OUTPUT"
       - name: Prepare payload
-        run: mkdir -p "${{ steps.target.outputs.deploy_path }}"
+        env:
+          DEPLOY_PATH: ${{ steps.target.outputs.deploy_path }}
+        run: mkdir -p "$DEPLOY_PATH"
       - name: Generate switcher.json
         if: ${{ inputs.deploy_switcher }}
         uses: acoular/ci/.github/actions/generate-switcher@main

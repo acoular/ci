@@ -1,18 +1,23 @@
 name: 'Set up PortAudio'
 description: 'Set up portaudio'
-inputs:
-  os:
-    description: 'The platform'
-    required: false
-    default: 'ubuntu-latest'
 runs:
   using: composite
   steps:
     - name: Install portaudio (on Ubuntu)
-      if: inputs.os == 'ubuntu-latest'
-      run: sudo apt install libportaudio2
+      if: runner.os == 'Linux'
+      # PortAudio >= 19.7 (Ubuntu 26.04) is built with a PulseAudio backend, and Pa_Initialize()
+      # fails as a whole when that backend cannot reach a sound server. CI runners have none,
+      # so start a PulseAudio daemon; with no sound card it provides a null sink, which also
+      # gives PortAudio a default output device. Harmless on older images.
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends libportaudio2 pulseaudio
+        pulseaudio --start --exit-idle-time=-1
+        pulseaudio --check && echo "PulseAudio daemon is running"
       shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive
     - name: Install portaudio (on MacOs)
-      if: inputs.os == 'macos-latest'
+      if: runner.os == 'macOS'
       run: brew install portaudio
       shell: bash

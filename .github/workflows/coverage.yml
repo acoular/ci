@@ -34,18 +34,26 @@ jobs:
         if: ${{ inputs.setup_portaudio }}
         uses: acoular/ci/.github/actions/setup-portaudio@main
       - name: Generate coverage report
+        env:
+          SRC_DIR: ${{ inputs.src_dir }}
         run: |
-          uv run --frozen python -m pytest --cov=${{ inputs.src_dir }}
-          uv run --frozen python -m pytest --cov=${{ inputs.src_dir }} --cov-report=markdown-append:$GITHUB_STEP_SUMMARY --cov-report=xml --cov-append --doctest-modules ${{ inputs.src_dir }}
+          uv run --frozen python -m pytest --cov="$SRC_DIR"
+          uv run --frozen python -m pytest --cov="$SRC_DIR" --cov-report="markdown-append:$GITHUB_STEP_SUMMARY" --cov-report=xml --cov-report=html --cov-append --doctest-modules "$SRC_DIR"
       - name: Check diff coverage
         if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git diff ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} > diff.txt
+          git diff "$BASE_SHA..$HEAD_SHA" > diff.txt
           echo -e "Output of \`diff-cover\` :mag::shipit:\n\`\`\`" > diff-cover.txt
           uv run diff-cover coverage.xml --diff-file=diff.txt >> diff-cover.txt
           echo -e "\`\`\`" >> diff-cover.txt
+          # also in the job summary, so PRs from forks (no comment, see below) still show it
+          cat diff-cover.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Add PR Comment
-        if: ${{ github.event_name == 'pull_request' }}
+        # the token of a PR from a fork is read-only and cannot comment
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: marocchino/sticky-pull-request-comment@v3.0.5
         with:
           path: diff-cover.txt
@@ -56,3 +64,4 @@ jobs:
         with:
           name: upload coverage HTML report
           path: htmlcov
+          if-no-files-found: error

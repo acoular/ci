@@ -20,17 +20,38 @@ def manifests(root: Path) -> list[Path]:
 
 
 def update_manifest(path: Path, package: str, tag: str) -> bool:
-    """Replace only this package's Acoular CI tag pin, preserving TOML style."""
+    """Point this package's Acoular CI pin to ``tag``, preserving TOML style.
+
+    The pin is always written with ``subdirectory=packages/<package>``. Older tags
+    (e.g. ruff-v1.0) had the package at the repository root and were pinned without a
+    subdirectory; carrying only the tag over would build the workspace root instead.
+    """
     text = path.read_text()
     escaped_package = re.escape(package)
     tag_prefix = re.escape(tag.split("-v", maxsplit=1)[0])
-    patterns = (
-        rf"(?P<package>{escaped_package}\s*@\s*git\+{CI_URL}@){tag_prefix}-v[\w.-]+",
-        rf'(?P<package>{escaped_package}\s*=\s*\{{[^}}]*git\s*=\s*"{CI_URL}"[^}}]*tag\s*=\s*"){tag_prefix}-v[\w.-]+',
+    subdirectory = f"packages/{package}"
+
+    # PEP 508 direct reference: name @ git+https://github.com/acoular/ci.git@<tag>[#subdirectory=...]
+    direct = re.compile(
+        rf"(?P<head>{escaped_package}\s*@\s*git\+{CI_URL}@){tag_prefix}-v[\w.-]+(?:#subdirectory=[^\s\"';,\]]*)?"
     )
-    updated = text
-    for pattern in patterns:
-        updated = re.sub(pattern, rf"\g<package>{tag}", updated)
+    updated = direct.sub(lambda m: f"{m['head']}{tag}#subdirectory={subdirectory}", text)
+
+    # [tool.uv.sources] inline table: name = { git = "https://github.com/acoular/ci.git", tag = "<tag>", ... }
+    source = re.compile(rf'(?P<head>{escaped_package}\s*=\s*)\{{(?P<body>[^}}]*git\s*=\s*"{CI_URL}"[^}}]*)\}}')
+
+    def fix_source(match: re.Match[str]) -> str:
+        body = match["body"]
+        if not re.search(rf'tag\s*=\s*"{tag_prefix}-v[\w.-]+"', body):
+            return match[0]
+        body = re.sub(rf'(tag\s*=\s*"){tag_prefix}-v[\w.-]+"', rf'\g<1>{tag}"', body)
+        if re.search(r"subdirectory\s*=", body):
+            body = re.sub(r'(subdirectory\s*=\s*")[^"]*"', rf'\g<1>{subdirectory}"', body)
+        else:
+            body = f'{body.rstrip()}, subdirectory = "{subdirectory}" '
+        return f"{match['head']}{{{body}}}"
+
+    updated = source.sub(fix_source, updated)
     if updated == text:
         return False
     path.write_text(updated)

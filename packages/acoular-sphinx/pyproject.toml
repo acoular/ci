@@ -20,12 +20,9 @@ dependencies = [
     "sphinx-design>=0.6.1",
     "sphinx-gallery>=0.21.0",
     "sphinxcontrib-bibtex>=2.7.0",
-    "traits",
+    "traits>=7.3",
 ]
 
 [build-system]
 requires = ["uv_build>=0.11.19,<0.12"]
 build-backend = "uv_build"
-
-[tool.uv.sources]
-traits = { git = "https://github.com/enthought/traits.git", branch = "main" }

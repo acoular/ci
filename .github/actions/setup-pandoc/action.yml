@@ -1,18 +1,17 @@
 name: 'Set up Pandoc'
 description: 'Set up pandoc'
-inputs:
-  os:
-    description: 'The platform'
-    required: false
-    default: 'ubuntu-latest'
 runs:
   using: composite
   steps:
     - name: Install pandoc (on Ubuntu)
-      if: inputs.os == 'ubuntu-latest'
-      run: sudo apt install pandoc
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends pandoc
       shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive
     - name: Install pandoc (on MacOs)
-      if: inputs.os == 'macos-latest'
+      if: runner.os == 'macOS'
       run: brew install pandoc
       shell: bash

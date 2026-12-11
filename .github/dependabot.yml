@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # action pins in the reusable workflows and in the composite actions
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

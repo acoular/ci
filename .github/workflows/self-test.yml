@@ -1,0 +1,86 @@
+name: Self-test actions
+
+# Tests this repository's composite actions from the branch being changed (./ paths),
+# so action changes can be verified in a PR before they reach @main and every
+# downstream repository.
+on:
+  pull_request:
+    paths:
+      - '.github/**'
+      - 'scripts/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/**'
+      - 'scripts/**'
+  workflow_dispatch:
+  schedule:
+    # weekly, to notice runner image changes (e.g. a new ubuntu-latest) before downstream CI does
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    # Static checks for all workflows: YAML/syntax, expressions, `uses:` refs, inputs of
+    # local actions, runner labels. Shellcheck of `run:` blocks is off for now because the
+    # existing scripts have not been cleaned up for it yet; enable it by removing -shellcheck=
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Download actionlint
+        id: get_actionlint
+        shell: bash
+        run: bash <(curl -sSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+      - name: Run actionlint
+        shell: bash
+        run: ${{ steps.get_actionlint.outputs.executable }} -color -shellcheck=
+
+  bump-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v9.0.0
+      - name: Test bump_ci_dependency.py
+        run: uv run --no-project --with pytest python -m pytest -v scripts
+
+  setup-actions:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-26.04, ubuntu-24.04, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v9.0.0
+
+      - name: Set up PortAudio
+        uses: ./.github/actions/setup-portaudio
+      - name: Check PortAudio can be loaded
+        shell: bash
+        run: uv run --no-project --with sounddevice python -c "import sounddevice as sd; print(sd.get_portaudio_version()); print(sd.query_devices())"
+
+      - name: Set up Pandoc
+        if: runner.os != 'Windows'
+        uses: ./.github/actions/setup-pandoc
+      - name: Check Pandoc
+        if: runner.os != 'Windows'
+        run: pandoc --version
+
+      - name: Set up Graphviz
+        if: runner.os != 'Windows'
+        uses: ./.github/actions/setup-graphviz
+      - name: Check Graphviz
+        if: runner.os != 'Windows'
+        run: dot -V
+
+      - name: Show runner image
+        if: always()
+        shell: bash
+        run: echo "$ImageOS $ImageVersion ($RUNNER_OS)"

@@ -48,7 +48,7 @@ requires-dist = [{ name = "ruff", specifier = "==0.15.16" }]
 
 [[package]]
 name = "acoular-sphinx"
-version = "0.1.5"
+version = "0.1.7"
 source = { editable = "packages/acoular-sphinx" }
 dependencies = [
     { name = "acoular-brand" },

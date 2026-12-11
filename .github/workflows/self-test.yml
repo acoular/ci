@@ -41,7 +41,7 @@ jobs:
         uses: ./.github/actions/setup-portaudio
       - name: Check PortAudio can be loaded
         shell: bash
-        run: uv run --no-project --with sounddevice python -c "import sounddevice as sd; print(sd.get_portaudio_version())"
+        run: uv run --no-project --with sounddevice python -c "import sounddevice as sd; print(sd.get_portaudio_version()); print(sd.query_devices())"
 
       - name: Set up Pandoc
         if: runner.os != 'Windows'

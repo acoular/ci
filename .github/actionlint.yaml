@@ -1,0 +1,6 @@
+# Configuration for actionlint (see the self-test workflow).
+self-hosted-runner:
+  # GitHub-hosted labels that an older actionlint may not know yet.
+  # Not self-hosted; listing them here only stops false "unknown label" errors.
+  labels:
+    - ubuntu-26.04

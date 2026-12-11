@@ -1,4 +1,4 @@
-name: Self-test actions
+name: Self-test actions and workflows
 
 # Tests this repository's composite actions from the branch being changed (./ paths),
 # so action changes can be verified in a PR before they reach @main and every
@@ -6,13 +6,11 @@ name: Self-test actions
 on:
   pull_request:
     paths:
-      - '.github/actions/**'
-      - '.github/workflows/self-test.yml'
+      - '.github/**'
   push:
     branches: [main]
     paths:
-      - '.github/actions/**'
-      - '.github/workflows/self-test.yml'
+      - '.github/**'
   workflow_dispatch:
   schedule:
     # weekly, to notice runner image changes (e.g. a new ubuntu-latest) before downstream CI does
@@ -26,6 +24,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  actionlint:
+    # Static checks for all workflows: YAML/syntax, expressions, `uses:` refs, inputs of
+    # local actions, runner labels. Shellcheck of `run:` blocks is off for now because the
+    # existing scripts have not been cleaned up for it yet; enable it by removing -shellcheck=
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Download actionlint
+        id: get_actionlint
+        shell: bash
+        run: bash <(curl -sSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+      - name: Run actionlint
+        shell: bash
+        run: ${{ steps.get_actionlint.outputs.executable }} -color -shellcheck=
+
   setup-actions:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

@@ -6,6 +6,12 @@ on:
       - "brand-v*"
       - "ruff-v*"
       - "sphinx-v*"
+  # to repeat the bumps for an existing tag, e.g. after a failed run
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to bump to, e.g. sphinx-v1.7'
+        required: true
 
 permissions:
   contents: read
@@ -18,14 +24,23 @@ jobs:
       # one job per repository, so a failure in one repository does not skip the others
       fail-fast: false
       matrix:
-        repository: [ci, acoular, website, rotacoular, spectacoular]
+        repository:
+          - acoular/ci
+          - acoular/acoular
+          - acoular/website
+          - acoular/rotacoular
+          - acoular/spectacoular
+          - adku1173/acoupipe
     env:
-      GH_TOKEN: ${{ secrets.ACOULAR_ORG_BOT_TOKEN }}
-      TAG: ${{ github.ref_name }}
+      # a fine-grained token only reaches repositories of one owner, so acoupipe
+      # (owned by adku1173, not the acoular organization) needs a token of its own
+      GH_TOKEN: ${{ startsWith(matrix.repository, 'acoular/') && secrets.ACOULAR_ORG_BOT_TOKEN || secrets.ACOUPIPE_BOT_TOKEN }}
+      TAG: ${{ inputs.tag || github.ref_name }}
       REPOSITORY: ${{ matrix.repository }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ env.TAG }}
           fetch-depth: 1
 
       - uses: astral-sh/setup-uv@v10.4.2
@@ -34,21 +49,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::warning::No token for $REPOSITORY in the dependency-bumps environment, skipping it"
+            exit 0
+          fi
+          # let git push with GH_TOKEN; gh repo clone alone leaves git without credentials
+          gh auth setup-git
           package="acoular-${TAG%%-v*}"
           branch="automation/bump-${TAG}"
 
-          if gh pr list --repo "acoular/$REPOSITORY" --state open --head "$branch" --json url --jq '.[0].url' | grep -q .; then
-            echo "acoular/$REPOSITORY already has a PR for $TAG"
+          if gh pr list --repo "$REPOSITORY" --state open --head "$branch" --json url --jq '.[0].url' | grep -q .; then
+            echo "$REPOSITORY already has a PR for $TAG"
             exit 0
           fi
 
-          directory="$RUNNER_TEMP/$REPOSITORY"
-          gh repo clone "acoular/$REPOSITORY" "$directory" -- --depth 1
+          directory="$RUNNER_TEMP/${REPOSITORY#*/}"
+          gh repo clone "$REPOSITORY" "$directory" -- --depth 1
           uv run --no-project python "$GITHUB_WORKSPACE/scripts/bump_ci_dependency.py" \
             --root "$directory" --package "$package" --tag "$TAG"
 
           if git -C "$directory" diff --quiet; then
-            echo "acoular/$REPOSITORY does not use $package"
+            echo "$REPOSITORY does not use $package"
             exit 0
           fi
 
@@ -66,29 +87,32 @@ jobs:
           # instead of rejecting the push. Only automation/* branches are pushed here.
           git -C "$directory" push --force origin "HEAD:$branch"
           gh pr create \
-            --repo "acoular/$REPOSITORY" \
+            --repo "$REPOSITORY" \
             --head "$branch" \
             --title "chore: bump $package to $TAG" \
             --body "Updates every matching pyproject.toml pin and regenerates all uv.lock files."
 
   sync-spectacoular-brand-assets:
-    if: startsWith(github.ref_name, 'brand-v')
+    if: startsWith(inputs.tag || github.ref_name, 'brand-v')
     runs-on: ubuntu-latest
     environment: dependency-bumps
     env:
       GH_TOKEN: ${{ secrets.ACOULAR_ORG_BOT_TOKEN }}
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
       REPOSITORY: spectacoular
       ASSETS: acoular.css acoular_logo.svg acoular_logo_dark.svg
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ env.TAG }}
           fetch-depth: 1
 
       - name: Open SpectAcoular brand-asset pull request
         shell: bash
         run: |
           set -euo pipefail
+          # let git push with GH_TOKEN; gh repo clone alone leaves git without credentials
+          gh auth setup-git
           branch="automation/sync-brand-${TAG}"
 
           if gh pr list --repo "acoular/${REPOSITORY}" --state open --head "$branch" --json url --jq '.[0].url' | grep -q .; then

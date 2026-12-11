@@ -36,7 +36,7 @@ jobs:
       - name: Generate coverage report
         run: |
           uv run --frozen python -m pytest --cov=${{ inputs.src_dir }}
-          uv run --frozen python -m pytest --cov=${{ inputs.src_dir }} --cov-report=markdown-append:$GITHUB_STEP_SUMMARY --cov-report=xml --cov-append --doctest-modules ${{ inputs.src_dir }}
+          uv run --frozen python -m pytest --cov=${{ inputs.src_dir }} --cov-report=markdown-append:$GITHUB_STEP_SUMMARY --cov-report=xml --cov-report=html --cov-append --doctest-modules ${{ inputs.src_dir }}
       - name: Check diff coverage
         if: ${{ github.event_name == 'pull_request' }}
         run: |
@@ -54,5 +54,6 @@ jobs:
       - name: Upload coverage report
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: upload coverage HTML report
+          name: coverage-html-report
           path: htmlcov
+          if-no-files-found: error

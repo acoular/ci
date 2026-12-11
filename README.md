@@ -43,6 +43,12 @@ jobs:
       setup_portaudio: false
 ```
 
+- The setup actions (`setup-portaudio`, `setup-pandoc`, `setup-graphviz`) detect the platform from `runner.os`, so they work on any runner label (`ubuntu-latest`, `ubuntu-24.04`, `macos-15`, ...). Their `os` input is deprecated and ignored.
+
+## Testing changes to this repository
+- Changes to `.github/actions/**` are tested by the `self-test` workflow on every PR, using the actions from the PR branch (`./.github/actions/...`) on all runner images. It also runs weekly to catch runner image changes early.
+- The reusable workflows reference the actions as `@main`, so test action changes in a PR here instead of pushing to `main`.
+
 ## Labeler
 - The `labeler` reusable workflow automatically applies labels to pull requests based on the files changed.
 - It uses the [actions/labeler](https://github.com/actions/labeler) action with rules defined in `.github/labeler.yml`.

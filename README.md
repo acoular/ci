@@ -43,7 +43,7 @@ jobs:
       setup_portaudio: false
 ```
 
-- The setup actions (`setup-portaudio`, `setup-pandoc`, `setup-graphviz`) detect the platform from `runner.os`, so they work on any runner label (`ubuntu-latest`, `ubuntu-24.04`, `macos-15`, ...). Their `os` input is deprecated and ignored.
+- The setup actions (`setup-portaudio`, `setup-pandoc`, `setup-graphviz`) detect the platform from `runner.os`, so they work on any runner label (`ubuntu-latest`, `ubuntu-24.04`, `macos-15`, ...). They take no inputs.
 
 ## Testing changes to this repository
 - Changes to `.github/actions/**` are tested by the `self-test` workflow on every PR, using the actions from the PR branch (`./.github/actions/...`) on all runner images. It also runs weekly to catch runner image changes early.

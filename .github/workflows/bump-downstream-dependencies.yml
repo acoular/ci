@@ -12,7 +12,6 @@ permissions:
 
 jobs:
   open-prs:
-    name: Bump ${{ matrix.repository }}
     runs-on: ubuntu-latest
     environment: dependency-bumps
     strategy:
@@ -31,7 +30,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v9.0.0
 
-      - name: Open dependency-bump pull request
+      - name: Open dependency-bump pull requests
         shell: bash
         run: |
           set -euo pipefail

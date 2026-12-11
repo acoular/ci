@@ -1,21 +1,10 @@
 name: 'Set up PortAudio'
-description: 'Install the PortAudio runtime library (Linux: apt, macOS: Homebrew, Windows: nothing to do)'
-inputs:
-  os:
-    description: >
-      Deprecated and ignored. The platform is detected from runner.os, so any
-      runner label (ubuntu-latest, ubuntu-24.04, macos-15, ...) works. Kept so
-      existing callers that still pass it do not break.
-    required: false
-    default: ''
+description: 'Set up portaudio'
 runs:
   using: composite
   steps:
-    - name: Install portaudio (Linux)
+    - name: Install portaudio (on Ubuntu)
       if: runner.os == 'Linux'
-      shell: bash
-      env:
-        DEBIAN_FRONTEND: noninteractive
       # PortAudio >= 19.7 (Ubuntu 26.04) is built with a PulseAudio backend, and Pa_Initialize()
       # fails as a whole when that backend cannot reach a sound server. CI runners have none,
       # so start a PulseAudio daemon; with no sound card it provides a null sink, which also
@@ -25,7 +14,10 @@ runs:
         sudo apt-get install -y --no-install-recommends libportaudio2 pulseaudio
         pulseaudio --start --exit-idle-time=-1
         pulseaudio --check && echo "PulseAudio daemon is running"
-    - name: Install portaudio (macOS)
-      if: runner.os == 'macOS'
       shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive
+    - name: Install portaudio (on MacOs)
+      if: runner.os == 'macOS'
       run: brew install portaudio
+      shell: bash

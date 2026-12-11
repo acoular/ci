@@ -1,22 +1,17 @@
 name: 'Set up Pandoc'
-description: 'Install pandoc (Linux: apt, macOS: Homebrew)'
-inputs:
-  os:
-    description: 'Deprecated and ignored. The platform is detected from runner.os.'
-    required: false
-    default: ''
+description: 'Set up pandoc'
 runs:
   using: composite
   steps:
-    - name: Install pandoc (Linux)
+    - name: Install pandoc (on Ubuntu)
       if: runner.os == 'Linux'
-      shell: bash
-      env:
-        DEBIAN_FRONTEND: noninteractive
       run: |
         sudo apt-get update -qq
         sudo apt-get install -y --no-install-recommends pandoc
-    - name: Install pandoc (macOS)
-      if: runner.os == 'macOS'
       shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive
+    - name: Install pandoc (on MacOs)
+      if: runner.os == 'macOS'
       run: brew install pandoc
+      shell: bash

@@ -35,8 +35,6 @@ jobs:
       - name: Set up PortAudio
         if: ${{ inputs.setup_portaudio }}
         uses: acoular/ci/.github/actions/setup-portaudio@main
-        with:
-          os: ${{ matrix.os }}
       - name: List env
         run: |
           uv sync --frozen && uv pip list

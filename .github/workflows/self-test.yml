@@ -1,4 +1,4 @@
-name: Self-test actions and workflows
+name: Self-test actions
 
 # Tests this repository's composite actions from the branch being changed (./ paths),
 # so action changes can be verified in a PR before they reach @main and every
@@ -7,10 +7,12 @@ on:
   pull_request:
     paths:
       - '.github/**'
+      - 'scripts/**'
   push:
     branches: [main]
     paths:
       - '.github/**'
+      - 'scripts/**'
   workflow_dispatch:
   schedule:
     # weekly, to notice runner image changes (e.g. a new ubuntu-latest) before downstream CI does
@@ -38,6 +40,14 @@ jobs:
       - name: Run actionlint
         shell: bash
         run: ${{ steps.get_actionlint.outputs.executable }} -color -shellcheck=
+
+  bump-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v9.0.0
+      - name: Test bump_ci_dependency.py
+        run: uv run --no-project --with pytest python -m pytest -v scripts
 
   setup-actions:
     name: ${{ matrix.os }}

@@ -33,12 +33,16 @@ runs:
         python-version: "3.12"
     - name: Generate switcher.json
       shell: bash
+      env:
+        OUTPUT: ${{ inputs.output }}
+        PACKAGE_PATH: ${{ inputs.package-path }}
+        MIN_VERSION: ${{ inputs.min-version }}
       run: |
         uv run --group docs python -m acoular_sphinx.scripts.generate_switcher \
-          --output "${{ inputs.output }}" \
-          --package-path "/${{ inputs.package-path }}" \
-          --min-version "${{ inputs.min-version }}" \
+          --output "$OUTPUT" \
+          --package-path "/$PACKAGE_PATH" \
+          --min-version "$MIN_VERSION" \
           --repo-path "."
 
-        echo "Generated ${{ inputs.output }} with the centralized generator"
-        ls -lh "${{ inputs.output }}"
+        echo "Generated $OUTPUT with the centralized generator"
+        ls -lh "$OUTPUT"

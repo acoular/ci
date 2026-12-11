@@ -115,7 +115,9 @@ jobs:
           echo "package=$PACKAGE" >> "$GITHUB_OUTPUT"
           echo "deploy_path=./payload/$PACKAGE${VERSION:+/$VERSION}" >> "$GITHUB_OUTPUT"
       - name: Prepare payload
-        run: mkdir -p "${{ steps.target.outputs.deploy_path }}"
+        env:
+          DEPLOY_PATH: ${{ steps.target.outputs.deploy_path }}
+        run: mkdir -p "$DEPLOY_PATH"
       - name: Generate switcher.json
         if: ${{ inputs.deploy_switcher }}
         uses: acoular/ci/.github/actions/generate-switcher@main

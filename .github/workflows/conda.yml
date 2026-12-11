@@ -8,7 +8,18 @@ jobs:
   build:
     name: Build distribution 📦
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
     steps:
+      # The runner images no longer ship conda (removed in Ubuntu 26.04). Miniforge only uses
+      # conda-forge, so Anaconda's defaults channel and its terms-of-service prompt stay out.
+      - name: Set up Miniforge
+        uses: conda-incubator/setup-miniconda@v4.1.0
+        with:
+          miniforge-version: latest
+          auto-activate: true
+          activate-environment: ""
       - name: Install conda-build
         run: conda install --yes -n base conda-build
       - name: Check out a copy of the repository

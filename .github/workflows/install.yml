@@ -40,10 +40,11 @@ jobs:
     steps:
       - uses: conda-incubator/setup-miniconda@v4.1.0
         with:
+          miniforge-version: latest
           auto-update-conda: true
           python-version: ${{ matrix.python-version }}
           activate-environment: acoular
-          channels: acoular, defaults
+          channels: acoular, conda-forge
       - name: Check Anaconda installation
         run: conda install -n acoular acoular
       - name: Run smoke tests

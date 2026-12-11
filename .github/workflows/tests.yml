@@ -45,6 +45,9 @@ jobs:
       - name: Run unit tests
         run: uv run --frozen --exact --group tests python -m pytest -v
       - name: Run doctests
+        # bash on every OS: in PowerShell (the Windows default) "$SRC_DIR" is an undefined
+        # PowerShell variable, so pytest got an empty path and collected the whole repository
+        shell: bash
         env:
           SRC_DIR: ${{ inputs.src_dir }}
         run: uv run --frozen --exact --group tests python -m pytest -v --doctest-modules "$SRC_DIR"
